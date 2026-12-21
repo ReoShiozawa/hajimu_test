@@ -94,9 +94,13 @@ template<Value(*fn)(int,Args)> static Value safe(int n,Value* a){
 #define PACKAGE_VERSION "0.1.0"
 #endif
 #define PLUGIN(name,...) \
-extern "C" HAJIMU_PLUGIN_EXPORT bool hajimu_plugin_borrows_arguments(BuiltinFn){return true;} \
 extern "C" HAJIMU_PLUGIN_EXPORT HajimuPluginInfo* hajimu_plugin_init(){ \
     static HajimuPluginFunc funcs[]={__VA_ARGS__,{"エラー",lastError,0,0},{"last_error",lastError,0,0}}; \
     static HajimuPluginInfo info={name,PACKAGE_VERSION,"HajimuProject",name,funcs,int(sizeof(funcs)/sizeof(*funcs))}; \
     return &info; \
+} \
+extern "C" HAJIMU_PLUGIN_EXPORT bool hajimu_plugin_borrows_arguments(BuiltinFn fn){ \
+    auto info=hajimu_plugin_init(); \
+    for(int i=0;i<info->function_count;i++) if(info->functions[i].fn==fn) return true; \
+    return false; \
 }
