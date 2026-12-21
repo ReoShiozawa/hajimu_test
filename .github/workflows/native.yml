@@ -55,27 +55,6 @@ jobs:
             trap 'pg_ctl -D db -m fast stop' EXIT
           fi
           if [ "$PKG" = python ]; then export PYTHONHOME="$(cygpath -w /ucrt64)"; fi
-          cp test/plugin.cpp backup.cpp
-          python - <<'PY'
-          import subprocess,pathlib
-          source=pathlib.Path("common.hpp")
-          initial=source.read_text(encoding="utf-8")
-          for option in ["normal","no_tls","no_borrow","both"]:
-              current=initial
-              if option in ["no_tls","both"]:
-                  current=current.replace("thread_local ","")
-                  plugin=pathlib.Path("test/plugin.cpp")
-                  plugin.write_text(plugin.read_text(encoding="utf8").replace("thread_local ",""),encoding="utf8")
-              if option in ["no_borrow","both"]:
-                  current=current.replace("hajimu_plugin_borrows_arguments","disabled")
-              source.write_text(current,encoding="utf-8")
-              subprocess.run(["make","-B"],check=True)
-              r=subprocess.run(["runtime/hajimu.exe","example.jp"],capture_output=True)
-              print(option,hex(r.returncode),r.stdout,r.stderr[:80],flush=True)
-          source.write_text(initial,encoding="utf-8")
-          PY
-          cp backup.cpp test/plugin.cpp
-          make -B
           python stress.py "$PKG" runtime/hajimu.exe
       - uses: actions/upload-artifact@v4
         with:

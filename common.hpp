@@ -27,6 +27,49 @@ static thread_local string errorText;
 static void check(bool ok, string message) {
     if (!ok) throw runtime_error(message);
 }
+// Windows公式版(v1.5.2)はMSVCRT、プラグインはUCRT64。
+// 本体に所有権を渡す文字列・配列だけを本体と同じヒープで確保する。
+#if defined(_WIN32) && !defined(HAJIMU_HOST_UCRT)
+template<class T> static T hostFunction(const char* name){
+    auto module=GetModuleHandleW(L"msvcrt.dll");
+    auto fn=module?GetProcAddress(module,name):nullptr;
+    if(!fn) throw runtime_error("MSVCRTが必要です");
+    return reinterpret_cast<T>(fn);
+}
+static void* hostAllocate(size_t n){
+    static auto allocate=hostFunction<void*(__cdecl*)(size_t)>("malloc");
+    auto p=allocate(n);
+    if(!p) throw bad_alloc();
+    return p;
+}
+[[maybe_unused]] static void hostFree(void* p){
+    static auto release=hostFunction<void(__cdecl*)(void*)>("free");
+    release(p);
+}
+[[maybe_unused]] static Value hostArray(){
+    Value v{};
+    v.type=VALUE_ARRAY;
+    v.array.capacity=4;
+    v.array.elements=static_cast<Value*>(hostAllocate(4*sizeof(Value)));
+    return v;
+}
+[[maybe_unused]] static void hostPush(Value* array,Value item){
+    auto& data=array->array;
+    if(data.length>=data.capacity){
+        check(data.capacity<=INT32_MAX/2,"配列の容量上限です");
+        auto next=static_cast<Value*>(hostAllocate(2*size_t(data.capacity)*sizeof(Value)));
+        memcpy(next,data.elements,data.length*sizeof(Value));
+        hostFree(data.elements);
+        data.elements=next;
+        data.capacity*=2;
+    }
+    data.elements[data.length++]=item;
+}
+#define hajimu_array hostArray
+#define hajimu_array_push hostPush
+#else
+[[maybe_unused]] static void hostFree(void* p){free(p);}
+#endif
 [[maybe_unused]] static string str(const Value& v) {
     check(v.type == VALUE_STRING && v.string.data, "文字列が必要です");
     check(strlen(v.string.data)==size_t(v.string.byte_length),"NULは使えません");
@@ -59,7 +102,16 @@ static void check(bool ok, string message) {
 }
 [[maybe_unused]] static Value textValue(const string& s) {
     check(s.find('\0')==string::npos,"バイナリは非対応です");
+#if defined(_WIN32) && !defined(HAJIMU_HOST_UCRT)
+    Value v{};
+    v.type=VALUE_STRING;
+    v.string.data=static_cast<char*>(hostAllocate(s.size()+1));
+    memcpy(v.string.data,s.c_str(),s.size()+1);
+    v.string.byte_length=int(s.size());
+    v.string.capacity=int(s.size()+1);
+#else
     Value v=hajimu_string(s.c_str());
+#endif
     v.string.char_length=count_if(s.begin(),s.end(),[](unsigned char c){return (c&192)!=128;});
     return v;
 }
