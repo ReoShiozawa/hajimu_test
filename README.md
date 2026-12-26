@@ -14,3 +14,5 @@ python3 stress.py test /path/to/nihongo
 ```
 
 [はじむの実行例](example.jp) はローカルの .hjp を読み込みます。公式パッケージ導入後は取り込み先を "hajimu_test" に変更してください。
+
+JUnit のテスト名のタブ・改行は文字参照で保持します。XML 1.0 に書けない U+FFFE/U+FFFF はレポート上だけ置換文字にします。
