@@ -1,6 +1,6 @@
 # hajimu_test
 
-Test assertions and JUnit XML for Hajimu · [v0.3.1](https://github.com/ReoShiozawa/hajimu_test/releases/tag/v0.3.1) · [API](#api) · [技術資料](docs/usage.md) · [変更履歴](CHANGELOG.md)
+Test assertions and JUnit XML for Hajimu · [v0.4.0](https://github.com/ReoShiozawa/hajimu_test/releases/tag/v0.4.0) · [API](#api) · [技術資料](docs/usage.md) · [変更履歴](CHANGELOG.md)
 
 値の比較、浮動小数点の近似判定、失敗の集計を行い、CI向けのJUnit XMLを出力します。
 
@@ -49,6 +49,9 @@ P["結果保存"]("result.xml")
 | `一致` | `equal(name, actual, expected)` |
 | `不一致` | `not_equal(name, actual, expected)` |
 | `近似` | `near(name, actual, expected, tolerance)` |
+| `相対近似` | `close(name, actual, expected, absolute, relative)` |
+| `失敗詳細` | `failures()` |
+| `検証位置` | `location(file, line)` |
 | `真を確認` | `is_true(name, condition)` |
 | `偽を確認` | `is_false(name, condition)` |
 | `集計` | `report()` |
@@ -57,7 +60,7 @@ P["結果保存"]("result.xml")
 | `初期化` | `reset()` |
 | `エラー` | `last_error()` |
 
-失敗時は次の操作の前に `P["エラー"]()` を確認してください。通常の戻り値が偽、空配列、0の場合と区別できます。制限とデータ形式は[技術資料](docs/usage.md)を参照してください。
+比較が不一致なら `P["失敗詳細"]()`、引数の形式などが不正なら直後に `P["エラー"]()` を確認してください。辞書の比較やCLIへの組み込みは[技術資料](docs/usage.md)を参照してください。
 
 ## 開発とテスト
 
