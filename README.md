@@ -1,6 +1,6 @@
 # hajimu_test
 
-Test assertions and JUnit XML for Hajimu · [v0.4.0](https://github.com/ReoShiozawa/hajimu_test/releases/tag/v0.4.0) · [API](#api) · [技術資料](docs/usage.md) · [変更履歴](CHANGELOG.md)
+Test assertions and JUnit XML for Hajimu · [v0.5.0](https://github.com/ReoShiozawa/hajimu_test/releases/tag/v0.5.0) · [API](#api) · [技術資料](docs/usage.md) · [変更履歴](CHANGELOG.md)
 
 値の比較、浮動小数点の近似判定、失敗の集計を行い、CI向けのJUnit XMLを出力します。
 
