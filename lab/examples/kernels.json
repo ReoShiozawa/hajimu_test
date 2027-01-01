@@ -1,0 +1,1 @@
+{"version":1,"functions":{"countShown":{"params":{"rows":{"array":"i32","max":4096},"limit":"i32"},"returns":"i32"},"sumUnits":{"params":{"qty":{"array":"i32","max":4096},"price":{"array":"i32","max":4096}},"returns":"i32"},"projectX":{"params":{"point":{"record":{"x":"i32","y":"i32"}},"offset":"i32"},"returns":"i32"}}}
