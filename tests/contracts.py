@@ -35,9 +35,19 @@ with tempfile.TemporaryDirectory() as temp:
     src = d / "contract.haj"
     cases = [(0, -5, 5, 50), (123456, -2147483648, 2147483647, 32), (4294967295, 4, 4, 5)]
     out = [f'import "{plugin.as_posix()}" as P']
-    out += [f'print(json_encode(P.seeded_integers({s},{lo},{hi},{n})))' for s,lo,hi,n in cases]
+    # v1.5.2 JSON prints large numbers with limited decimal precision. Transport
+    # each signed 32-bit integer as exact 16-bit limbs, never weaken the oracle.
+    out += ["""function exact_limbs(values):
+    var pairs = []
+    for v in values:
+        var hi = floor(v / 65536)
+        push(pairs, [hi, v - hi * 65536])
+    end
+    return pairs
+end"""]
+    out += [f'print(json_encode(exact_limbs(P.seeded_integers({s},{lo},{hi},{n}))))' for s,lo,hi,n in cases]
     out += [
-        'print(json_encode(P["種付き整数"](0,-5,5,50)))',
+        'print(json_encode(exact_limbs(P["種付き整数"](0,-5,5,50))))',
         'print(json_encode(P.seeded_integers(-1,0,1,1)))',
         'print(json_encode(P.seeded_integers(1,0,1,100001)))',
         'print(json_encode(P.property("性質",[true,true],123)))',
@@ -58,11 +68,16 @@ with tempfile.TemporaryDirectory() as temp:
         'print(json_encode(P.failures()))',
     ]
     src.write_text("\n".join(out)+"\n", encoding="utf-8")
-    run = subprocess.run([runtime, src], cwd=d, capture_output=True, text=True,timeout=30)
+    run = subprocess.run([runtime, src], cwd=d, capture_output=True, text=True,encoding="utf-8",timeout=30)
     assert run.returncode == 0, (run.stdout,run.stderr)
     data = list(map(json.loads, run.stdout.splitlines()))
+    for limb_array in data[:4]:
+        assert all(type(pair) is list and len(pair)==2 and type(pair[0]) is int
+                   and -32768<=pair[0]<=32767 and type(pair[1]) is int and 0<=pair[1]<=65535
+                   for pair in limb_array), limb_array
     for i, case in enumerate(cases):
-        assert data[i] == splitmix(*case), (i,data[i])
+        restored=[hi*65536+lo for hi,lo in data[i]]
+        assert restored == splitmix(*case), (i,data[i])
     assert data[3] == data[0]
     assert data[4:6] == [None,None]
     assert data[6:-2] == [True,False,True,False,True,False,False,False,True,False,True,False,True], data
