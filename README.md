@@ -105,3 +105,7 @@ python3 tests/regression.py /path/to/nihongo
 ## ライセンス
 [MIT License](LICENSE) © 2026 Reo Shiozawa。
 [第三者の権利表示と再配布条件](THIRD_PARTY_NOTICES.txt)も参照してください。
+
+## 複数バックエンドの検証
+
+[差分テストと性能計測の手引き](docs/differential-lab.md)では、同じ fixture で .jp、HJPB、生成 ESM/C、任意の WASM の結果と入力保持を確かめます。既知不合格と未実行を分け、性能は事前に決めた許容幅とペア単位の再標本化で判断します。まずは `make test-lab`。

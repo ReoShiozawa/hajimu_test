@@ -1,0 +1,29 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>検索結果の計測用ページ</title>
+<style>body{font:16px system-ui}main{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px}span{border:1px solid #999}</style>
+<button type="button">点数で絞り込む</button><output></output><main></main>
+<script type="module">
+import {countShown} from "./kernels.mjs";
+const main=document.querySelector('main'),button=document.querySelector('button'),out=document.querySelector('output');
+let rng=Number(new URL(location.href).searchParams.get('seed'))>>>0;
+const rows=Array.from({length:384},()=>{
+  rng=(Math.imul(1664525,rng)+1013904223)>>>0;return (rng>>>16)%128;
+});
+const cells=rows.map(score=>{const cell=document.createElement('span');cell.textContent=String(score);main.append(cell);return cell});
+const thresholds=[64,16,90,42,42,103,67,12,85];
+let idx=0;
+window.samples=[];
+button.addEventListener('click',ev=>{
+  const start=performance.now(),limit=thresholds[idx++];
+  for(let i=0;i<cells.length;i++) cells[i].hidden=rows[i]<limit;
+  const count=countShown(rows,limit);
+  out.textContent=String(count);
+  // Reading geometry here forces the new visible grid to finish layout.
+  const rect=main.getBoundingClientRect();
+  const layout=performance.now();
+  requestAnimationFrame(()=>{
+    window.samples.push({count,rect:[rect.width,rect.height],trusted:ev.isTrusted,
+      layoutNs:(layout-start)*1e6,nextRafNs:(performance.now()-start)*1e6});
+  });
+});
+window.ready=true;
+</script>

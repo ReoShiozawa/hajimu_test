@@ -29,3 +29,10 @@ test: all
 all: $(addprefix hajimu_,$(addsuffix .hjp,$(PACKAGES)))
 hajimu_%.hjp: %/plugin.cpp common.hpp $(wildcard db.hpp files.hpp output.hpp) $(SDK)/hajimu_plugin.h $(SDK)/hajimu_abi.h
 	$(CXX) $(CXXFLAGS) -I$(SDK) -I. -fPIC -shared $< $($*_FLAGS) -o $@
+
+# 依存なしの差分テスト。実ランタイムを指定すると同一ソースのHJPBも実行する。
+.PHONY: test-lab test-lab-native
+test-lab:
+	python3 -m unittest discover -s tests/lab -v
+test-lab-native: test-lab
+	python3 tests/lab/native_smoke.py "$(HAJIMU)"

@@ -35,6 +35,8 @@ jobs:
           fi
           python3 stress.py "$PKG" ./nihongo
           python3 tests/regression.py ./nihongo
+          python3 tests/contracts.py ./nihongo
+          python3 -m unittest discover -s tests/lab -v
       - if: runner.os == 'Windows'
         uses: msys2/setup-msys2@v2
         with:
@@ -58,6 +60,8 @@ jobs:
           if [ "$PKG" = python ]; then export PYTHONHOME="$(cygpath -w /ucrt64)"; fi
           python stress.py "$PKG" runtime/hajimu.exe
           python tests/regression.py runtime/hajimu.exe
+          python tests/contracts.py runtime/hajimu.exe
+          python -m unittest discover -s tests/lab -v
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ runner.os }}

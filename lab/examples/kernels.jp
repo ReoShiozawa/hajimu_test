@@ -1,0 +1,27 @@
+# 表示する行の件数。順序と元の配列は変更しない。
+関数 countShown(rows,limit):
+    変数 count = 0
+    for i in 範囲(長さ(rows)):
+        if rows[i] >= limit then
+            count = count + 1
+        end
+    end
+    return count
+end
+
+# 商品ごとの数量と単価を掛け、全体の金額を集計する。
+関数 sumUnits(qty,price):
+    if length(qty) != length(price) then
+        return -1
+    end
+    var total = 0
+    for i in range(length(qty)):
+        total = total + qty[i] * price[i]
+    end
+    return total
+end
+
+# 斜め方向の表示座標。点のフィールドはスキーマで固定。
+function projectX(point,offset):
+    return point["x"] - point["y"] + offset
+end
