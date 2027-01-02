@@ -28,6 +28,11 @@ def obs(outcome=None,after=None):
     return c.canonical({"id":"edge","outcome":outcome or {"ok":4},"after":[[True,0]] if after is None else after})
 
 class CaseTests(unittest.TestCase):
+    def test_jsonl_unicode_separators(self):
+        line=c.canonical({"ok":"a\u2028b\u2029c\u0085d"})
+        argv=[sys.executable,"-c","import sys;sys.stdout.buffer.write(sys.stdin.buffer.read())"]
+        self.assertEqual(c.run_backend(argv,ROOT,line+"\r\n"+line+"\n",10),[line,line])
+
     def test_exact_outcomes(self):
         a=c.check_corpus(plan())
         self.assertNotIn("expect",c.adapter_input(a))
@@ -61,6 +66,12 @@ class CaseTests(unittest.TestCase):
                 return subprocess.run([sys.executable,ROOT/"lab/conformance.py",d/"spec.json",d/f"{n}.json",
                     "--junit",d/f"{n}.xml"],capture_output=True)
             self.assertEqual(run(1).returncode,0)
+            from compare import compare
+            receipt=c.decode((d/"1.json").read_bytes())
+            nested={"os":"other","arch":"test","node":"v1"}
+            diff=compare(receipt,{**receipt,"environment":nested})
+            self.assertEqual(diff["oldEnvironment"],{k:receipt[k] for k in ("os","osRelease","arch","python")})
+            self.assertEqual(diff["newEnvironment"],nested)
             self.assertEqual(ET.parse(d/"1.xml").find("testsuite[@name='device']").attrib["skipped"],"1")
             spec["backends"]["native"]["xfails"]={"edge":{"why":"example","outcome":{"ok":42}}}
             self.assertEqual(run(2).returncode,1)

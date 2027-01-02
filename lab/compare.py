@@ -21,6 +21,13 @@ def rows(receipt):
     return indexed
 
 
+def environment(receipt):
+    if "environment" in receipt:
+        return receipt["environment"]
+    # The standalone conformance CLI stores host fields at the top level.
+    return {k:receipt[k] for k in ("os","osRelease","arch","python") if k in receipt}
+
+
 def compare(old,new):
     for key in ["seed","inputSha256","fixtureSha256"]:
         if key not in old or key not in new or old[key]!=new[key]:
@@ -33,7 +40,7 @@ def compare(old,new):
     def serious(change):
         return change["after"] in ("FAIL","XPASS") or (change["before"]=="PASS" and change["after"] in ("XFAIL","SKIP","ABSENT"))
     return {"schema":"hajimu.receipt-diff.v1","status":"REVIEW" if any(map(serious,changed)) else "OK",
-            "changes":changed,"oldEnvironment":old.get("environment",{}),"newEnvironment":new.get("environment",{}),
+            "changes":changed,"oldEnvironment":environment(old),"newEnvironment":environment(new),
             "outstandingFailures":[{"backend":k[0],"id":k[1],"status":v} for k,v in sorted(b.items()) if v in ("FAIL","XPASS")]}
 
 

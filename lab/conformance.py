@@ -159,7 +159,8 @@ def run_backend(argv, cwd, payload, timeout):
             # Backtraces may contain user paths/credentials. Do not log stderr by default.
             raise ValueError(f"adapter exit={run.returncode}, stdoutBytes={out.tell()}, stderrBytes={err.tell()}")
         out.seek(0)
-        return out.read().decode().splitlines()
+        # Unicode separators such as U+2028 are valid inside JSON strings.
+        return [line.decode() for line in out.read().splitlines()]
 
 
 def execute(plan, backends, cwd, timeout=30):
